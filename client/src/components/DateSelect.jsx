@@ -1,6 +1,9 @@
 import { ChevronLastIcon, ChevronRightIcon } from 'lucide-react'
-import React from 'react'
+import React, { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import toast from 'react-hot-toast'
+import BlurCircle from './BlurCircle'
+import Button from './button'
 const DateSelect = ({dateTime,id}) => {
 
     const navigate = useNavigate();
@@ -11,23 +14,23 @@ const DateSelect = ({dateTime,id}) => {
         if(!selected){
             return toast('Please Select A Date')
         }
-        navigate('/movies/${id}/${selected}')
+        navigate(`/movies/${id}/${selected}`)
         scrollTo(0,0)
     } 
 
     return ( 
         <div id='dateSelect' className='pt-30'>
-            <div classNae='flex flex-col md:flex-row itmes-center justify-between gap-10 relative p-8 bg-priimary/10 border border-primary/20 rounded-lg'>
+            <div className='flex flex-col md:flex-row items-center justify-between gap-10 relative p-8 bg-primary/10 border border-primary/20 rounded-lg'>
             <BlurCircle top="-100px" left="-100px"/>
             <BlurCircle top="-100px" right="-0px"/>
 
             <div className='text-lg font-semibold '>
                 <p>Choose Date</p>
-                <div classNamw='flex items-center gap-6 text-sm mt-5'>
+                <div className='flex items-center gap-6 text-sm mt-5'>
                 <ChevronLastIcon width={38}/>
                 <span  className='grid grid-cols-3 md:flex flex-wrap md:max-w-lg gap-4'>
                     {Object.keys(dateTime).map((date) =>(
-                            <button onClick={() => setSelected(date)} key={date} className={`flex flex-col itmes-center justify-center h-14 aspect-square rounded cursor-pointer ${selected===date? "bg-primary text-white " : "border border-primary/70"}`}>
+                            <button onClick={() => setSelected(date)} key={date} className={`flex flex-col items-center justify-center h-14 aspect-square rounded cursor-pointer transition hover:-translate-y-1 hover:border-primary ${selected===date? "bg-primary text-white " : "border border-primary/70"}`}>
                             <span>{new Date(date).getDate()}</span>
                             <span>{new Date(date).toLocaleDateString("en-US",{month:"short"})}</span>
                         </button>

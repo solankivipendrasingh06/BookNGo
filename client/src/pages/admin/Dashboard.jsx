@@ -1,81 +1,34 @@
-import { ChartLineIcon, CircleDollarSignIcon, PlayCircleIcon, StarIcon, UserIcon } from 'lucide-react';
-import React, { useEffect, useState } from 'react'
-import { dummyDashboardData } from '../../assets/assets';
+import React, { useEffect, useState } from 'react';
+import { ChartLineIcon, CircleDollarSignIcon, PlayCircleIcon, UserIcon } from 'lucide-react';
+import api from '../../lib/api';
 import Title from '../../components/admin/Title';
-import Loading from '../../components/Loading';
-import BlurCircle from '../../components/BlurCircle';
-import { DateFormat } from '../../lib/DateFormat';
 
 const Dashboard = () => {
-
-  const currency = import.meta.env.VITE_CURRENCY || '';
-
-  const [dashboardData, setDashboardData] = useState({
-    totalBookings: 0,
-    totalRevenue: 0,
-    activeShows: [],
-    totalUser: 0
-  });
-  const [loading, setLoading] = useState(true);
-  const dashboardCards = [
-    { title: 'Total Bookings', value: dashboardData.totalBookings ?? 0, icon: ChartLineIcon },
-    { title: 'Total Revenue', value: `${currency}${dashboardData.totalRevenue ?? 0}`, icon: CircleDollarSignIcon },
-    { title: 'Active Shows', value: dashboardData.activeShows?.length ?? 0, icon: PlayCircleIcon },
-    { title: 'Total Users', value: dashboardData.totalUser ?? 0, icon: UserIcon },
-  ];
-
-  const fetchDashboardData = async () => {
-    setDashboardData(dummyDashboardData);
-    setLoading(false);
-  };
+  const [data, setData] = useState({ totalBookings: 0, totalRevenue: 0, activeShows: [], totalUsers: 0 });
 
   useEffect(() => {
-    fetchDashboardData();
+    api.get('/api/admin/dashboard').then(({ data }) => setData(data.dashboard)).catch(() => {});
   }, []);
 
-  if (loading) return <Loading />;
-
+  const cards = [
+    ['Total bookings', data.totalBookings, ChartLineIcon],
+    ['Total revenue', `$${data.totalRevenue}`, CircleDollarSignIcon],
+    ['Active shows', data.activeShows.length, PlayCircleIcon],
+    ['Total users', data.totalUsers, UserIcon],
+  ];
   return (
-    <>
-      <div>
-        <Title text1='Admin' text2='Dashboard' />
-        <div className='relative flex flex-wrap gap-4 mt-6'>
-          <BlurCircle top='100px' left='0' />
-          {dashboardCards.map((card, index) => {
-            const Icon = card.icon;
-            return (
-              <div key={index} className='flex items-center justify-between px-4 py-3 bg-primary/10 border border-primary/20 rounded-md max-w-50 w-full'>
-                <div>
-                  <h1 className='text-sm'>{card.title}</h1>
-                  <p className='text-xl font-medium mt-1'>{card.value}</p>
-                </div>
-                <Icon className='w-6 h-6' />
-              </div>
-            );
-          })}
-        </div>
-      </div>
-
-      <p className='mt-10 text-lg font-medium'> Active Shows</p>
-      <div className='relative flex flex-wrap gap-6 mt-4 max-w-5xl'>
-        <BlurCircle top='100px' left='-10%' />
-        {dashboardData.activeShows.map((show) => (
-          <div key={show._id} className="w-55 rounded-lg overflow-hidden h-full pb-3 bg-primary/10 border border-primary/20 hover:-translate-y-1 transition duration-300">
-          <img src={show.movie.poster_path} alt='' className='h-60 w-full object-cover'  />
-          <p className='flex-medium p-2 truncate'>{show.movie.title}</p>
-          <div className='flex itmes-center justify-between px-2'>
-            <p className='text-lg font-medium'>{currency}{show.showPrice}</p>
-            <p className='flex items-center gap-1 text-sm text-gray-400 mt-1 pr-1'>
-              <StarIcon className='w-4 h-4 text-primary'/>
-              {show.movie.vote_average.toFixed(1)}
-            </p>
-          </div>
-          <p clasName='px-2 pt-2 text-sm text-gray-500'>{DateFormat(show.showDateTime)}</p>
+    <div>
+      <Title text1='Admin' text2='Dashboard' />
+      <div className='grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mt-6'>
+        {cards.map(([title, value, icon]) => (
+          <div key={title} className='flex items-center justify-between rounded-xl border border-primary/20 bg-primary/10 p-5'>
+            <div><p className='text-sm text-gray-300'>{title}</p><p className='mt-2 text-2xl font-semibold'>{value}</p></div>
+            {React.createElement(icon, { className: 'w-7 h-7 text-primary' })}
           </div>
         ))}
       </div>
-    </>
-  ) :<Loading/>
-}
+    </div>
+  );
+};
 
 export default Dashboard;

@@ -1,14 +1,12 @@
 import mongoose from 'mongoose';
 
 const bookingSchema = new mongoose.Schema({
-    user:{type:String,required: true,ref:'User'},
-    show:{type:String,required: true,ref:Show},
-    amount:{type:Number,required: true}
-    bookedSeats:{type:Array,required: true},
-    isPaid:{type: Boolean,default: false},
-    paymentLink:{type: String,default: false},
-},{timestamps:true})
+  userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+  showId: { type: mongoose.Schema.Types.ObjectId, ref: 'Show', required: true },
+  seats: [{ type: String, required: true }],
+  totalAmount: { type: Number, required: true },
+  paymentStatus: { type: String, enum: ['pending', 'paid', 'cancelled'], default: 'pending' },
+  paymentIntentId: { type: String, default: '' },
+}, { timestamps: true });
 
-const Bookinng = mongoose.model("Booking",bookingSchema);
-
-export default Booking;
+export default mongoose.model('Booking', bookingSchema);

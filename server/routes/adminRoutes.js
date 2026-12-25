@@ -1,11 +1,35 @@
-import express from "express";
-import { protectAdmin } from "../middleware/auth";
-import { getAllBookings, getAllShows, isAdmin } from "../controllers/adminControllers";
-const adminRouter = express.Router();
-adminRouter.get('/is-admin',protectAdmin,isAdmin)
-adminRouter.get('/dashboard',protectAdmin,getDashboardData)
-adminRouter.get('/all-shows',protectAdmin,getAllShows)
-adminRouter.get('/all-bookings',protectAdmin,getAllBookings)
+import express from 'express';
+import Booking from '../models/Booking.js';
+import Show from '../models/Show.js';
+import User from '../models/User.js';
+import { requireAuth, requireAdmin } from '../middleware/auth.js';
 
-export default adminRouter;
-
+const router = express.Router();
+router.use(requireAuth, requireAdmin);
+router.get('/dashboard', async (req, res) => {
+  const [bookings, shows, totalUsers] = await Promise.all([
+    Booking.find({}).populate({ path: 'showId', populate: { path: 'movieId' } }),
+    Show.find({ showDateTime: { $gte: new Date() } }).populate('movieId'),
+    User.countDocuments(),
+  ]);
+  res.json({
+    success: true,
+    dashboard: {
+      totalBookings: bookings.length,
+      totalRevenue: bookings.filter((item) => item.paymentStatus === 'paid').reduce((sum, item) => sum + item.totalAmount, 0),
+      activeShows: shows,
+      totalUsers,
+    },
+  });
+});
+router.post('/shows', async (req, res) => {
+  const { movieId, showDateTime, ticketPrice } = req.body;
+  if (!movieId || !showDateTime || !ticketPrice) return res.status(400).json({ success: false, message: 'Movie, date/time and price are required' });
+  const show = await Show.create({ movieId, showDateTime: new Date(showDateTime), ticketPrice: Number(ticketPrice), occupiedSeats: {} });
+  res.status(201).json({ success: true, show });
+});
+router.get('/bookings', async (req, res) => {
+  const bookings = await Booking.find({}).populate('userId').populate({ path: 'showId', populate: { path: 'movieId' } }).sort({ createdAt: -1 });
+  res.json({ success: true, bookings });
+});
+export default router;

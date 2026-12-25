@@ -1,19 +1,16 @@
-import { createRoot } from 'react-dom/client'
-import './index.css'
-import App from './App.jsx'
-import { BrowserRouter }  from 'react-router-dom'
-import { ClerkProvider } from '@clerk/clerk-react';
+import { createRoot } from 'react-dom/client';
+import { BrowserRouter } from 'react-router-dom';
+import App from './App.jsx';
+import { AuthProvider } from './context/AuthContext.jsx';
+import { AppProvider } from './context/AppContext.jsx';
+import './index.css';
 
-const PUBLICHABLE_KEY = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
-
-if(!PUBLICHABLE_KEY){
-  throw new Error("Missing Publishable Key")
-}   
- 
 createRoot(document.getElementById('root')).render(
-  <ClerkProvider publishableKey={PUBLICHABLE_KEY}>
-    <BrowserRouter>
-      <App />
-    </BrowserRouter>
-  </ClerkProvider>
-)
+  <BrowserRouter>
+    <AuthProvider>
+      <AppProvider>
+        <App />
+      </AppProvider>
+    </AuthProvider>
+  </BrowserRouter>,
+);

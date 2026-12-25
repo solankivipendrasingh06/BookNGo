@@ -1,52 +1,45 @@
-import React from 'react'
-import { dummyBookingData } from '../assets/assets'
-import { DateFormat } from '../lib/DateFormat'
+import React, { useEffect, useState } from 'react';
+import { dummyBookingData } from '../assets/assets';
+import { DateFormat } from '../lib/DateFormat';
+import timeFormat from '../lib/timeFormat';
+import api from '../lib/api';
+import { useAuth } from '../context/AuthContext';
+
 const MyBookings = () => {
-    const currency = import.meta.env.VITE_CURRENCY
-
-    const [bookings, setBookings] = useState([])
-    const [isLoading, setIsLoading] = useStatee(true)
-
-    const getMyBookings = asyns() => {
-    setBookings(dummyBookingData)
-    setIsLoading(false)
-}
-useEffect(() => {
-    getMyBookings()
-}, [])
-
-return !isLoading ? (
-    <div className='relative px-6 md:px-16 lg:px-40 pt-30 md:pt-40 min-h-[-80vh'>
-        <BlirCircle top='100px' left='100px' />
-        <div>
-            <BlirCircle bottom='0px' left='600px' />
-        </div>
-        <h1 className='text-lg font-semiblod mb-4'>My Booking</h1>
-        {bookings.map((item, index) => (
-            <div key={index} className='flex flex-col md:flex-row justify-between bg-primary/8 border border-primary/20 rounded-lg mt-4 p-2 max-w-3xl'>
-                <div className='flex flex-col md:flex-row'>
-                    <img src={item.show.movie.poster_path} alt='' className='md:max-w-45 aspect-video h-auto object-cover object-bottom rounded' />
-                    <div>
-                        <p className='text-lg font-semibold'>{item.show.movie.title}</p>
-                        <p className='text-gray-400 text-sm'>{timeFormat(item.show.movie.runtime)}</p>
-                        <p className='text-gray-400 text-sm mt-auto'>{DateFormat(item.show.showDateTime)}</p>
-                    </div>
-                </div>
-
-                <div className='flex flex-col md:itmes-end md:text-right justify-between p-4'>
-                    <div className='flex items-center gap-4'>
-                        <p className='text-2xl font-semibold mb-3'>{currency}{item.amount}</p>
-                        {!item.isPaid && <button className='bg-primary px-4 py-1.5 mb-3 text-sm  rounded0=-full  font-medium cursor-pointer'>Pay Now</button>}</div>
-                </div>
-                <div className='text-small'>
-                <p><span className='text-gray-400'>Total Tickets:</span>{item.bookedSeats.length}</p>
-
-                <p><span className='text-gray-400'>Seat Number: </span>{item.bookedSeats.join(",")}</p>
-                </div>
+  const { user } = useAuth();
+  const [bookings, setBookings] = useState(dummyBookingData);
+  useEffect(() => {
+    if (user) api.get('/api/user/bookings').then(({ data }) => setBookings(data.bookings)).catch(() => {});
+  }, [user]);
+  return (
+  <main className='px-6 md:px-16 lg:px-36 pt-32 pb-20 min-h-screen'>
+    <h1 className='text-2xl font-semibold mb-8'>My bookings</h1>
+    <div className='space-y-5'>
+      {bookings.map((booking, index) => (
+        <article key={booking._id || index} className='flex flex-col md:flex-row gap-5 justify-between bg-primary/8 border border-primary/20 rounded-xl p-4 max-w-4xl'>
+          <div className='flex flex-col sm:flex-row gap-4'>
+            <img
+              src={booking.show?.movie?.poster_path || booking.showId?.movieId?.posterPath}
+              alt={booking.show?.movie?.title || booking.showId?.movieId?.title}
+              className='w-full sm:w-44 h-28 object-cover rounded-lg'
+            />
+            <div>
+              <p className='text-lg font-semibold'>{booking.show?.movie?.title || booking.showId?.movieId?.title}</p>
+              <p className='text-gray-400 text-sm mt-1'>{timeFormat(booking.show?.movie?.runtime || booking.showId?.movieId?.runtime || 0)}</p>
+              <p className='text-gray-400 text-sm mt-2'>{booking.show ? DateFormat(booking.show.showDateTime) : new Date(booking.showId?.showDateTime).toLocaleString()}</p>
             </div>
-        ))}
+          </div>
+          <div className='md:text-right'>
+            <p className='text-2xl font-semibold'>${booking.amount}</p>
+            {!booking.isPaid && <button className='bg-primary px-4 py-1.5 mt-3 text-sm rounded-full'>Pay now</button>}
+            <p className='text-sm mt-3 text-gray-300'>Tickets: {booking.bookedSeats.length}</p>
+            <p className='text-sm text-gray-400'>Seats: {booking.bookedSeats.join(', ')}</p>
+          </div>
+        </article>
+      ))}
     </div>
-) : <Loading />
-}
+  </main>
+  );
+};
 
 export default MyBookings;

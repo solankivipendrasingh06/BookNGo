@@ -5,7 +5,7 @@ const AdminNavbar = () => {
   return (
     <div className='flex items-center justify-between px-6 md:px-10 h-16 border-b border-gray-300/30'>
       <Link to='/'>
-        <img src={assets.logo} alt='logo'  ClassName="w-36 h-auto" />
+        <span className="text-2xl font-bold"><span className="text-primary">Book</span>NGo</span>
       </Link>
     </div>
   )

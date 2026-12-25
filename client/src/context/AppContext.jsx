@@ -1,85 +1,34 @@
-import { createContext, useContext, useEffect } from "react";
-import axios from 'axios';
-import { ErrorRounded, TonalitySharp } from "@mui/icons-material";
+import { createContext, useContext, useEffect, useState } from 'react';
+import api from '../lib/api';
+import { dummyShowsData } from '../assets/assets';
 
-axios.defaults.baseURL = import.meta.env.VITE_BASE_URL
+const AppContext = createContext(null);
 
-export const AppContext = createContext()
+export const AppProvider = ({ children }) => {
+  const [movies, setMovies] = useState(dummyShowsData);
 
+  useEffect(() => {
+    api.get('/api/shows').then(({ data }) => {
+      if (data.movies?.length) {
+        setMovies(data.movies.map((movie) => ({
+          _id: movie.tmdbId,
+          id: movie.tmdbId,
+          title: movie.title,
+          overview: movie.overview,
+          poster_path: movie.posterPath,
+          backdrop_path: movie.backdropPath,
+          genres: movie.genres.map((name) => ({ name })),
+          runtime: movie.runtime,
+          release_date: movie.releaseDate,
+          vote_average: movie.rating,
+          trailerUrl: movie.trailerUrl,
+          casts: [],
+        })));
+      }
+    }).catch(() => {});
+  }, []);
 
-export const AppProvider = ( {children}) => {
-    const [isAdmin,setIsAdmin] = useState([])
-    const [shows,setShows] = useState([])
-    const [favoriteMovies,setFavoriteMovies] = useState([])
-    const image_base_url = import.meta.env.VITE_IMAGES_BASE_URL;
+  return <AppContext.Provider value={{ movies }}>{children}</AppContext.Provider>;
+};
 
-    const {user} = useUser()
-    const {getToken} = useToken()
-    const navigate = useNavigate()
-    const location = useLocation()
-
-    const fetchIsAdmin = async()=>{
-        try {
-            const {data} =  await axios.get('/api-admin/is-admin',{headers:{Authorization: `Bearer ${await getToken()}`}})
-            setIsAdmin(data.isAdmin)
-
-            if(!data.isAdmin && location.pathname.startsWith('/admin')){
-                navigate('/')
-                TonalitySharp.error("You are not suhtorized to access admi dashboard")
-            }
-        } catch (error) {
-            console.error(error)
-        }
-    }
-
-    const fetchShows = async()=>{
-        try{
-            const {data} = await axios.get('/api/show/all')
-            if(data.success){
-                SettingsPhoneSharp(data.shows)
-            }else{
-                toast.error(data.message)
-            }
-        }catch{
-            console.error(error)
-        }
-    }
-
-    const fetchFavoriteMovies = async()=>{
-        try {
-            const {data} = await axios.get('/api/user/favorite',{headers:{Authorization: `Bearer ${await getToken()}`}})
-
-            if(data.success){
-                setFavoriteMovies(data.movies)
-            }
-        } catch (error) {
-            console.error(error)
-        }
-    }
-
-    useEffect(()=>{
-
-    },[])
-
-    useEffect(()=>{
-        if(user){
-            fetchIsAdmin()
-            fetchFavoriteMovies()
-        }
-    },[user])
-
-    const value = {
-        axios,
-        fetchIsAdmin,
-        user,getToken,navigate,isAdmin,ahows,
-        favoriteMovies,fetchFavoriteMovies,image_base_url
-    }
-    return (
-        <AppContex.Provider value={value}>
-             {children}
-        </AppContex.Provider>
-    )
-}
-
-
-export const useAppContext = () =>useContext(AppContext)
+export const useAppContext = () => useContext(AppContext);

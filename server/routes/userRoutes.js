@@ -1,11 +1,23 @@
 import express from 'express';
-import { getFavorites, updateFoavorite } from '../controllers/userController';
+import Booking from '../models/Booking.js';
+import User from '../models/User.js';
+import { requireAuth } from '../middleware/auth.js';
 
-const userRouter = express.Router();
-
-userRouter.get('/bookings',getUserBookings)
-userRouter.post('/update-favorite',updateFavorite)
-userRouter.post('/favorite',getFavorites)
-
-
-export default userRouter;
+const router = express.Router();
+router.get('/bookings', requireAuth, async (req, res) => {
+  const bookings = await Booking.find({ userId: req.user._id })
+    .populate({ path: 'showId', populate: { path: 'movieId' } })
+    .sort({ createdAt: -1 });
+  res.json({ success: true, bookings });
+});
+router.post('/favorites', requireAuth, async (req, res) => {
+  const { movieId } = req.body;
+  const user = await User.findById(req.user._id);
+  const exists = user.favorites.some((id) => String(id) === String(movieId));
+  user.favorites = exists
+    ? user.favorites.filter((id) => String(id) !== String(movieId))
+    : [...user.favorites, movieId];
+  await user.save();
+  res.json({ success: true, favorites: user.favorites });
+});
+export default router;

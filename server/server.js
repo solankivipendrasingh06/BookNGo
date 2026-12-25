@@ -1,33 +1,31 @@
 import express from 'express';
 import cors from 'cors';
+import cookieParser from 'cookie-parser';
 import 'dotenv/config';
-import {clerkMiddleware} from '@clerk/express'
-import {serve} from 'inngest/express';
-import {inngest , functions} from '.inngest/index.js'
-import showRouter from './routes/showRoutes';
-import adminRouter from './routes/adminROutes';
-import userRouter from './routes/userRoutes';
+import connectDB from './db.js';
+import authRoutes from './routes/authRoutes.js';
+import showRoutes from './routes/showRoutes.js';
+import bookingRoutes from './routes/bookingRoutes.js';
+import userRoutes from './routes/userRoutes.js';
+import adminRoutes from './routes/adminRoutes.js';
 
 const app = express();
-const port = 3000;
+const port = Number(process.env.PORT || 3000);
 
-await connectDB()
+await connectDB();
 
-// Middleware
-app.use(express.json())
-app.use(cors());
-app.use(clerkMiddleware())
+app.use(express.json());
+app.use(cookieParser());
+app.use(cors({
+  origin: process.env.CLIENT_ORIGIN || 'http://localhost:5173',
+  credentials: true,
+}));
 
-//API Route  
-app.get('/',(req,res)=>res.send("serverv is Live"));
-app.use('/api/inngest',serve({client: inngest , functions}))
-app.use('/api/show',showRouter)
-app.use('/api/booking',bookingRouter)
-app.use('/api/admin',adminRouter)
-app.use('/api/user',userRouter)
+app.get('/', (req, res) => res.json({ success: true, message: 'BookNGo server is live' }));
+app.use('/api/auth', authRoutes);
+app.use('/api/shows', showRoutes);
+app.use('/api/bookings', bookingRoutes);
+app.use('/api/user', userRoutes);
+app.use('/api/admin', adminRoutes);
 
-
-
-
-app.listen(port,() =>
-console.log(`Server istening at ${port}`));
+app.listen(port, () => console.log(`BookNGo API listening on port ${port}`));

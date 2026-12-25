@@ -1,15 +1,17 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { dummyTrailers } from '../assets/assets'
 import ReactPlayer from 'react-player'
+import { PlayCircleIcon } from 'lucide-react'
+import BlurCircle from './BlurCircle'
 const TrailerSection = () => {
-    const [currentTrailer,setCurrentTrailer] = uesState(dummyTrailers[0])
+    const [currentTrailer,setCurrentTrailer] = useState(dummyTrailers[0])
     return( 
-        <div className='px-6 md:px-16 lg:px-24 xl:px-44 py-20 overflow-hidden'>
-            <p className = 'text-grey-3000 font-medinum text-lg max-w-[960px] mx-auto'>Trailers</p>
+        <div className='px-6 md:px-16 lg:px-36 xl:px-44 py-20'>
+            <p className='text-gray-300 font-medium text-lg max-w-[960px] mx-auto'>Trailers</p>
 
             <div className='relative mt-6'>
                 <BlurCircle top='-100px' right='-100px'/>
-                <ReactPlayer url={currentTrailer.videoUrl} controls={false} className="mx-auto max-w-full" width='960pc' height='540px'/>
+                <ReactPlayer url={currentTrailer.videoUrl} controls width='100%' height='540px' style={{maxWidth:'960px', margin:'0 auto'}}/>
             </div>
             <div className='group grid grid-cols-4 gap-4 md:gap-8 mt-8 max-w-3xl mx-auto'>
                 {dummyTrailers.map((trailer)=> (

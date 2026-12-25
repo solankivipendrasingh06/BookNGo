@@ -1,13 +1,13 @@
-import mongoose, { mongo } from 'mongoose'
+import mongoose from 'mongoose'
 const connectDB = async() => {
     try{
-        mongoose.connection.on('Connected',()=> 
-        console.log('databse Connected')
-    );
-        await mongoose.connect(`${process.env.MONGODB_URI}/quickshow`)
+        mongoose.connection.on('connected',()=> console.log('Database connected'));
+        await mongoose.connect(process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/bookngo')
     }catch(error){
-        console.log(error.messsage);
+        console.error(error.message);
+        return false
     }
+    return true
 }
 
 export default connectDB;
