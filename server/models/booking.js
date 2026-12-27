@@ -7,6 +7,11 @@ const bookingSchema = new mongoose.Schema({
   totalAmount: { type: Number, required: true },
   paymentStatus: { type: String, enum: ['pending', 'paid', 'cancelled'], default: 'pending' },
   paymentIntentId: { type: String, default: '' },
+  razorpayOrderId: { type: String, default: '' },
+  razorpayPaymentId: { type: String, default: '' },
 }, { timestamps: true });
+
+bookingSchema.index({ userId: 1, createdAt: -1 });
+bookingSchema.index({ showId: 1 });
 
 export default mongoose.model('Booking', bookingSchema);

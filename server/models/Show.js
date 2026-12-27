@@ -7,4 +7,7 @@ const showSchema = new mongoose.Schema({
   occupiedSeats: { type: Map, of: String, default: {} },
 }, { timestamps: true });
 
+showSchema.index({ movieId: 1, showDateTime: 1 });
+showSchema.index({ showDateTime: 1 });
+
 export default mongoose.model('Show', showSchema);

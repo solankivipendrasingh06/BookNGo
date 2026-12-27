@@ -28,4 +28,10 @@ app.use('/api/bookings', bookingRoutes);
 app.use('/api/user', userRoutes);
 app.use('/api/admin', adminRoutes);
 
+app.use((err, req, res, next) => {
+  console.error(err);
+  const status = err.status || 500;
+  res.status(status).json({ success: false, message: err.message || 'Internal server error' });
+});
+
 app.listen(port, () => console.log(`BookNGo API listening on port ${port}`));

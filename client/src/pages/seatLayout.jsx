@@ -17,9 +17,15 @@ const SeatLayout = () => {
   const [occupiedSeats, setOccupiedSeats] = useState([]);
   const [selectedSeats, setSelectedSeats] = useState([]);
   const [selectedTime, setSelectedTime] = useState(null);
+  const [bookingBusy, setBookingBusy] = useState(false);
   const movie = dummyShowsData.find((item) => item._id === id);
   const dateTime = dummyDateTimeData;
   const times = date && dateTime[date] ? dateTime[date] : Object.values(dateTime)[0] || [];
+
+  const activeShow = serverShows.find((item) => {
+    if (!date) return true;
+    return new Date(item.showDateTime).toISOString().startsWith(date);
+  }) || serverShows[0];
 
   useEffect(() => {
     api.get(`/api/shows/${id}`).then(({ data }) => {
@@ -28,12 +34,8 @@ const SeatLayout = () => {
   }, [id]);
 
   useEffect(() => {
-    const show = serverShows.find((item) => {
-      if (!date) return true;
-      return new Date(item.showDateTime).toISOString().startsWith(date);
-    });
-    if (show) setOccupiedSeats(Array.from(Object.keys(show.occupiedSeats || {})));
-  }, [serverShows, date]);
+    if (activeShow) setOccupiedSeats(Array.from(Object.keys(activeShow.occupiedSeats || {})));
+  }, [activeShow]);
 
   const handleSeatClick = (seatId) => {
     if (!selectedTime) return toast('Please select a time first');
@@ -91,7 +93,7 @@ const SeatLayout = () => {
         {selectedSeats.length > 0 && (
           <p className='mt-8 text-sm text-gray-300'>
             Selected: <span className='text-white font-medium'>{selectedSeats.join(', ')}</span>
-            {serverShows[0] && <span className='ml-4 text-primary'>Total ${serverShows[0].ticketPrice * selectedSeats.length}</span>}
+            {activeShow && <span className='ml-4 text-primary'>Total ₹{activeShow.ticketPrice * selectedSeats.length}</span>}
           </p>
         )}
         <button
@@ -101,23 +103,60 @@ const SeatLayout = () => {
               navigate('/login');
               return;
             }
-            const show = serverShows[0];
-            if (!show) {
+            if (!activeShow) {
               toast.error('Show is not available yet');
               return;
             }
+            setBookingBusy(true);
             try {
-              await api.post('/api/bookings', { showId: show._id, seats: selectedSeats });
-              toast.success('Booking confirmed');
-              navigate('/my-booking');
+              const { data } = await api.post('/api/bookings/create-order', {
+                showId: activeShow._id,
+                seats: selectedSeats,
+              });
+
+              if (data.order?.demoMode || !window.Razorpay) {
+                await api.post('/api/bookings/verify-payment', {
+                  bookingId: data.booking._id,
+                  demoMode: true,
+                });
+                toast.success('Booking confirmed (Razorpay Demo Mode)');
+                navigate('/my-booking');
+                return;
+              }
+
+              const rzp = new window.Razorpay({
+                key: data.keyId,
+                amount: data.order.amount,
+                currency: data.order.currency || 'INR',
+                name: 'BookNGo',
+                description: `${movie.title} — ${selectedSeats.join(', ')}`,
+                order_id: data.order.id,
+                prefill: { name: user.name, email: user.email },
+                theme: { color: '#F84565' },
+                handler: async (response) => {
+                  try {
+                    await api.post('/api/bookings/verify-payment', {
+                      bookingId: data.booking._id,
+                      ...response,
+                    });
+                    toast.success('Payment successful & booking confirmed!');
+                    navigate('/my-booking');
+                  } catch (err) {
+                    toast.error(err.response?.data?.message || 'Payment verification failed');
+                  }
+                },
+              });
+              rzp.open();
             } catch (error) {
               toast.error(error.response?.data?.message || 'Unable to complete booking');
+            } finally {
+              setBookingBusy(false);
             }
           }}
-          disabled={!selectedSeats.length}
+          disabled={!selectedSeats.length || bookingBusy}
           className='flex items-center gap-2 mt-12 px-10 py-3 text-sm bg-primary hover:bg-primary-dull transition rounded-full font-medium cursor-pointer disabled:opacity-50'
         >
-          Proceed to checkout
+          {bookingBusy ? 'Processing...' : 'Pay with Razorpay'}
           <ArrowRightIcon className='h-4 w-4' />
         </button>
       </section>

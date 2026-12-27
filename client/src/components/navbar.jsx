@@ -34,24 +34,26 @@ const Navbar = () => {
         ))}
       </div>
       <div className='flex items-center gap-5 relative z-[70]'>
-        <Search className='hidden md:block w-5 h-5' />
+        <button onClick={() => navigate('/movies')} aria-label='Search movies' className='hidden md:flex items-center justify-center hover:text-primary transition cursor-pointer'>
+          <Search className='w-5 h-5' />
+        </button>
         {user ? (
           <div className='relative'>
-            <button onClick={() => setProfileOpen(!profileOpen)} className='h-9 w-9 rounded-full bg-primary/20 border border-primary/40 flex items-center justify-center'>
+            <button onClick={() => setProfileOpen(!profileOpen)} className='h-9 w-9 rounded-full bg-primary/20 border border-primary/40 hover:border-primary transition flex items-center justify-center cursor-pointer'>
               <UserIcon className='w-5 h-5' />
             </button>
             {profileOpen && (
               <div className='absolute right-0 mt-3 w-52 rounded-xl border border-white/10 bg-[#111] p-2 shadow-2xl'>
-                <button onClick={() => navigate('/my-booking')} className='block w-full text-left px-3 py-2 hover:bg-white/5 rounded'>My Bookings</button>
-                <button onClick={() => navigate('/favorite')} className='block w-full text-left px-3 py-2 hover:bg-white/5 rounded'>Favorites</button>
-                {user.role === 'admin' && <button onClick={() => navigate('/admin')} className='block w-full text-left px-3 py-2 hover:bg-white/5 rounded'>Admin Dashboard</button>}
-                <button onClick={() => { logout(); setProfileOpen(false); }} className='block w-full text-left px-3 py-2 hover:bg-white/5 rounded'>Logout</button>
-                <button onClick={() => { logoutAll(); setProfileOpen(false); }} className='block w-full text-left px-3 py-2 hover:bg-white/5 rounded'>Logout All Devices</button>
+                <button onClick={() => { navigate('/my-booking'); setProfileOpen(false); }} className='block w-full text-left px-3 py-2 hover:bg-white/5 rounded cursor-pointer'>My Bookings</button>
+                <button onClick={() => { navigate('/favorite'); setProfileOpen(false); }} className='block w-full text-left px-3 py-2 hover:bg-white/5 rounded cursor-pointer'>Favorites</button>
+                {user.role === 'admin' && <button onClick={() => { navigate('/admin'); setProfileOpen(false); }} className='block w-full text-left px-3 py-2 hover:bg-white/5 rounded cursor-pointer'>Admin Dashboard</button>}
+                <button onClick={() => { logout(); setProfileOpen(false); }} className='block w-full text-left px-3 py-2 hover:bg-white/5 rounded cursor-pointer'>Logout</button>
+                <button onClick={() => { logoutAll(); setProfileOpen(false); }} className='block w-full text-left px-3 py-2 hover:bg-white/5 rounded cursor-pointer'>Logout All Devices</button>
               </div>
             )}
           </div>
         ) : (
-          <button onClick={() => navigate('/login')} className='rounded-full bg-primary px-5 py-2 text-sm font-medium'>Login</button>
+          <button onClick={() => navigate('/login')} className='rounded-full bg-primary hover:bg-primary-dull transition px-5 py-2 text-sm font-medium cursor-pointer'>Login</button>
         )}
         <MenuIcon className='md:hidden w-7 h-7 cursor-pointer' onClick={() => setOpen(true)} />
       </div>
